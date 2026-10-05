@@ -17,8 +17,55 @@ class Polynomial{
         Polynomial(): termArray(nullptr), terms(0) {}
         ~Polynomial() { delete[] termArray; }
         void NewTerm(float coefficient, int exponent);
+        Polynomial Add(Polynomial &b);
 
     private:
         Term *termArray;
         int terms;
 };
+
+void Polynomial::NewTerm(float coefficient, int exponent){
+    //create a temporary list that is one-size bigger than original list
+    Term *temp = new Term[terms + 1]; 
+    if (termArray){
+        copy(termArray, termArray + terms, temp);
+        delete[] termArray; //release space
+    }
+    termArray = temp;
+
+    termArray[terms].coef = coefficient;
+    termArray[terms++].exp = exponent;
+}
+
+Polynomial Polynomial::Add(Polynomial &b){
+    Polynomial c;
+    int aPos = 0, bPos = 0;
+    while ((aPos < terms) && (bPos < b.terms)){
+        if (termArray[aPos].exp == b.termArray[bPos].exp){
+            float t = termArray[aPos].coef + b.termArray[bPos].coef;
+            if (t)
+                c.NewTerm(t, termArray[aPos].exp);
+            aPos++;
+            bPos++;
+        }
+        else if (termArray[aPos].exp < b.termArray[bPos].exp){
+            c.NewTerm(b.termArray[bPos].coef, b.termArray[bPos].exp);
+            bPos++;
+        }
+        else{
+            c.NewTerm(termArray[aPos].coef, termArray[aPos].exp);
+            aPos++;
+        }
+    }
+
+    //store the remained terms of two polynimials
+    for (; aPos < terms; aPos++){
+        c.NewTerm(termArray[aPos].coef, termArray[aPos].exp);
+    }
+
+    for (; bPos < b.terms; bPos++){
+        c.NewTerm(b.termArray[bPos].coef, b.termArray[bPos].exp);
+    }
+
+    return c;
+}
