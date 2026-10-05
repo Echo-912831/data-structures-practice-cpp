@@ -18,6 +18,7 @@ class Polynomial{
         ~Polynomial() { delete[] termArray; }
         void NewTerm(float coefficient, int exponent);
         Polynomial Add(Polynomial &b);
+        Polynomial Multiply(Polynomial &b);
 
     private:
         Term *termArray;
@@ -89,5 +90,30 @@ Polynomial Polynomial::Add(Polynomial &b){
         c.NewTerm(b.termArray[bPos].coef, b.termArray[bPos].exp);
     }
 
+    return c;
+}
+
+Polynomial Polynomial::Multiply(Polynomial &b){
+    Polynomial c(1, 0);
+    float mult_coef, mult_exp;
+    for (int i = 0; i < terms; i++){
+        for (int j = 0; j < b.terms; j++){
+            mult_coef = termArray[i].coef * b.termArray[j].coef;
+            mult_exp = termArray[i].exp + b.termArray[j].exp;
+            //check if the exponent has already existed in c
+            bool new_exp = true;
+            for (int k = 0; k < c.terms; k++){
+                if (mult_exp == c.termArray[k].exp){
+                    c.termArray[k].coef += mult_coef;
+                    new_exp = false;
+                    break;
+                }                 
+            }
+            //store the new exponent into c
+            if(new_exp){
+                c.NewTerm(mult_coef, mult_exp);
+            }
+        }
+    }
     return c;
 }
