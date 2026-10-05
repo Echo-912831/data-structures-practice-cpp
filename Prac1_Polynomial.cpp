@@ -14,16 +14,22 @@ class Term{
 //e.g.: 3x^3 + 4x ^ 2 + 5 is stored as [{3, 3}, {4, 2}, {5, 0}]
 class Polynomial{
     public:
-        Polynomial(): termArray(nullptr), terms(0) {}
+        Polynomial(int, int);
         ~Polynomial() { delete[] termArray; }
         void NewTerm(float coefficient, int exponent);
         Polynomial Add(Polynomial &b);
 
     private:
         Term *termArray;
-        int terms;
+        int capacity, terms;
 };
 
+Polynomial::Polynomial(int c, int t):capacity(c), terms(t){
+    termArray = new Term[1];
+}
+
+// copy entire array for every term expansion, O(N^2) to build size N polynomial
+/*
 void Polynomial::NewTerm(float coefficient, int exponent){
     //create a temporary list that is one-size bigger than original list
     Term *temp = new Term[terms + 1]; 
@@ -36,9 +42,25 @@ void Polynomial::NewTerm(float coefficient, int exponent){
     termArray[terms].coef = coefficient;
     termArray[terms++].exp = exponent;
 }
+*/
+
+// double capacity when term overflows
+// total copy to build size N polynomial: 1 + 2 + 4... + N/2 = N-1 --> O(N)
+void Polynomial::NewTerm(const float coefficient, const int exponent){
+    if (terms == capacity) {
+        capacity *= 2;  //doubling the capacity
+        Term *temp = new Term[capacity];
+        copy(termArray, termArray + terms, temp);
+        delete[] termArray; //release space
+        termArray = temp;
+    }
+    
+    termArray[terms].coef = coefficient;
+    termArray[terms++].exp = exponent;
+}
 
 Polynomial Polynomial::Add(Polynomial &b){
-    Polynomial c;
+    Polynomial c(1, 0);
     int aPos = 0, bPos = 0;
     while ((aPos < terms) && (bPos < b.terms)){
         if (termArray[aPos].exp == b.termArray[bPos].exp){
